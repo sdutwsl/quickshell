@@ -27,12 +27,9 @@ RowLayout {
             return
 
         const point = anchor.mapToGlobal(anchor.width / 2, anchor.height / 2)
-        const screen = anchor.Screen
-        const x = screen.virtualX + (point.x - screen.virtualX) * screen.devicePixelRatio
-        const y = screen.virtualY + (point.y - screen.virtualY) * screen.devicePixelRatio
         Quickshell.execDetached([
             "python3", Quickshell.shellPath("scripts/xembed-context-menu.py"),
-            item.id, String(Math.round(x)), String(Math.round(y))
+            item.id, String(Math.round(point.x)), String(Math.round(point.y))
         ])
     }
 
