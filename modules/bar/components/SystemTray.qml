@@ -21,6 +21,21 @@ RowLayout {
         return true
     }
 
+    function showXEmbedMenu(item, anchor) {
+        // KDE's XEmbed proxy uses the X11 window ID as the item ID.
+        if (!/^\d+$/.test(item.id))
+            return
+
+        const point = anchor.mapToGlobal(anchor.width / 2, anchor.height / 2)
+        const screen = anchor.Screen
+        const x = screen.virtualX + (point.x - screen.virtualX) * screen.devicePixelRatio
+        const y = screen.virtualY + (point.y - screen.virtualY) * screen.devicePixelRatio
+        Quickshell.execDetached([
+            "python3", Quickshell.shellPath("scripts/xembed-context-menu.py"),
+            item.id, String(Math.round(x)), String(Math.round(y))
+        ])
+    }
+
     Repeater {
         model: SystemTray.items
 
@@ -68,7 +83,8 @@ RowLayout {
 
                         item.activate()
                     } else if (mouse.button === Qt.RightButton) {
-                        root.showMenu(item, trayItem)
+                        if (!root.showMenu(item, trayItem))
+                            root.showXEmbedMenu(item, trayItem)
                     } else if (mouse.button === Qt.MiddleButton) {
                         item.secondaryActivate()
                     }
